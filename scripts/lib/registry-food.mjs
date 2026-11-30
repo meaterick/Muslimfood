@@ -6,8 +6,9 @@
 //   veg      vegetarian, vegan or temple-food restaurants by name (status V)
 //   sea      seafood restaurants: raw fish, sushi, grilled fish and shellfish,
 //            pufferfish, clam noodles (status S: no slaughter involved, not certified)
-//   dish     restaurants whose usual dishes include ones without meat: pasta,
-//            pizza, salad and poke, Indian and Nepali curry, Mexican, porridge,
+//   dish     restaurants whose usual dishes include ones without meat: pasta
+//            (by name, Italian names, the registry's pasta category and
+//            Western bistros), pizza, salad and poke, Indian and Nepali curry, Mexican, porridge,
 //            bibimbap, tofu, tteokbokki, soybean noodles, seafood pancakes
 //            (status D: likely, not checked; ask for it without meat)
 //
@@ -77,6 +78,16 @@ const DISHES = [
 ];
 const PIZZA = /^I21003$/;
 
+// Italian restaurants usually have meat-free pasta (aglio e olio, pomodoro),
+// risotto and pizza, whatever the rest of the name says.
+const ITALIAN = /이탈리안|이탤리언|이태리|이탈리아|이딸리아|트라토리아|트랏토리아|오스테리아|리스토란테|쿠치나|피제리아|핏제리아|리조또|리조토|뇨끼|뇨키|라자냐|라쟈냐|라비올리|italian|italiano|italia|trattoria|osteria|ristorante|cucina|pizzeria|risotto|gnocchi|lasagna/i;
+// The registry's "파스타/스테이크" category: pasta places unless the name points to steak or grills.
+const PASTA_CATEGORY = /^I20402$/;
+const STEAK = /스테이크|steak|미트볼|미트|meat|스페니쉬|스패니시|스페인|spanish|타파스|tapas|비프|beef|그릴|grill|바베큐|바비큐|bbq|폭립|립스|함박|버거|burger|슈하스코|와규|숯불|화로|텍사스|아웃백|로드하우스/i;
+// Bistros filed under Western food (서양식) usually serve pasta and risotto.
+const WESTERN = /^I204/;
+const BISTRO = /비스트로|bistro|브라세리|brasserie/i;
+
 function kindOf(code) {
   if (CAFE.test(code)) return 'c';
   if (FAST.test(code)) return 'f';
@@ -103,6 +114,9 @@ export function classifyRow(name, code) {
   const dish = DISHES.find(([, re]) => re.test(n));
   if (dish) return { type: 'dish', cu: [dish[0]] };
   if (PIZZA.test(code)) return { type: 'dish', cu: ['pizza'] };
+  if (!CAFE.test(code) && (ITALIAN.test(n) || (PASTA_CATEGORY.test(code) && !STEAK.test(n)) || (WESTERN.test(code) && BISTRO.test(n) && !STEAK.test(n)))) {
+    return { type: 'dish', cu: ['pasta'] };
+  }
   return null;
 }
 
@@ -133,7 +147,7 @@ export function registryRecord(row) {
 
 /** Quick test before parsing a CSV line: could it be one of these at all? */
 export const MAYBE = new RegExp(
-  [Object.keys(SEAFOOD).join('|'), 'I21003', ...CUISINES.map(([, re]) => re.source), VEG.source, CLAM_NOODLES.source, ...DISHES.map(([, re]) => re.source)].join('|'),
+  [Object.keys(SEAFOOD).join('|'), 'I21003', 'I204', ITALIAN.source, ...CUISINES.map(([, re]) => re.source), VEG.source, CLAM_NOODLES.source, ...DISHES.map(([, re]) => re.source)].join('|'),
   'i',
 );
 
@@ -151,7 +165,7 @@ export const OUTPUTS = {
   dish: {
     file: 'kr-dishes.json',
     selection:
-      'Restaurants whose usual dishes include ones without meat, by name (pasta, salad and poke, Indian and Nepali curry, Mexican, porridge, soybean noodles, bibimbap, tofu, tteokbokki, seafood pancakes) or category (pizza), except chains and names that point to meat. Listed as likely meat-free dishes (D), not checked. Too large for the repository: written at deploy time only.',
+      'Restaurants whose usual dishes include ones without meat, by name (pasta, Italian restaurants such as trattoria, osteria or risotto, salad and poke, Indian and Nepali curry, Mexican, porridge, soybean noodles, bibimbap, tofu, tteokbokki, seafood pancakes) or category (pizza; the pasta/steak category without steak or grill names; Western-food bistros), except chains and names that point to meat. Listed as likely meat-free dishes (D), not checked. Too large for the repository: written at deploy time only.',
   },
   sea: {
     file: 'kr-seafood.json',

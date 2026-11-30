@@ -107,6 +107,24 @@ test('restaurants whose usual dishes include meat-free ones', () => {
     ['순대와녹두빈대떡', 'I20101'],
     ['찬스불고기부리또', 'I20401'],
   ]) assert.equal(classifyRow(name, code)?.type === 'dish' ? name : null, null, name);
+  // Italian restaurants, the pasta/steak category and Western bistros
+  assert.equal(dish('라또라또트라토리아', 'I20499'), 'pasta');
+  assert.equal(dish('오스테리아 밀라노', 'I20403'), 'pasta');
+  assert.equal(dish('리조또하우스', 'I20199'), 'pasta');
+  assert.equal(dish('이태리부엌', 'I20402'), 'pasta');
+  assert.equal(dish('그냥집', 'I20402'), 'pasta', 'the registry files it under pasta/steak');
+  assert.equal(dish('비스트로온', 'I20499'), 'pasta');
+  assert.equal(dish('나폴리피제리아', 'I21003'), 'pizza', 'a pizzeria filed under pizza stays pizza');
+  for (const [name, code] of [
+    ['더스테이크하우스', 'I20402'],
+    ['그릴오브제', 'I20402'],
+    ['서울미트볼', 'I20402'],
+    ['뽀르께노스페니쉬비스트로', 'I20499'],
+    ['이태리돈까스', 'I20401'],
+    ['비스트로온', 'I20101'], // a bistro outside Western food
+    ['젤라또이탈리아', 'I21008'], // ice cream
+    ['이탈리안카페', 'I21201'],
+  ]) assert.equal(classifyRow(name, code)?.type === 'dish' ? name : null, null, name);
   assert.equal(classifyRow('섬나루바지락칼국수', 'I20105').type, 'sea', 'clam noodles are seafood');
   assert.equal(registryRecord({ 상권업종대분류코드: 'I2', 상권업종소분류코드: 'I20402', 상호명: '파스타다', 상가업소번호: 'X', 위도: '37.5', 경도: '127' }).place.s, 'D');
 });
@@ -122,6 +140,8 @@ test('dish searches: "파스타", "명동 피자"', async () => {
   assert.equal(p.dish, 'pizza');
   assert.equal(p.loc.area.id, 'myeongdong');
   assert.ok(matchesQuery({ n: '파스타다', s: 'D', cu: ['pasta'] }, 'pasta'));
+  assert.ok(matchesQuery({ n: '라또트라토리아', s: 'D', cu: ['pasta'] }, '파스타'), 'an Italian restaurant shows up for pasta');
+  assert.ok(matchesQuery({ n: '라또트라토리아', s: 'D', cu: ['pasta'] }, '리조또'));
 });
 
 test('menu items: meat-free dishes from a printed menu', async () => {
@@ -131,6 +151,11 @@ test('menu items: meat-free dishes from a printed menu', async () => {
   assert.equal(dishKind('바지락칼국수'), 'sea');
   assert.equal(dishKind('연어샐러드'), 'sea', 'fish in an otherwise meat-free dish');
   assert.equal(dishKind('잔치국수'), 'sea', 'anchovy broth');
+  assert.equal(dishKind('포모도로 스파게티'), 'veg');
+  assert.equal(dishKind('바질페스토파스타'), 'veg');
+  assert.equal(dishKind('명란 오일 파스타'), 'sea');
+  assert.equal(dishKind('쉬림프 로제 파스타'), 'sea');
+  assert.equal(dishKind('베이컨 포모도로'), null);
   for (const item of ['라조기', '오돌뼈알밥', '소고기비빔밥', '햄야채김밥', '칼국수', '된장찌개', '물냉면', '김치찌개', '닭칼국수', '턴두리샐러드', '콥샐러드(치킨)', '타코샐러드(비프)', '샐러드김밥']) {
     assert.equal(dishKind(item), null, item);
   }

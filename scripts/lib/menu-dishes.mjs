@@ -50,6 +50,21 @@ const VEG = [
   '알리오올리오',
   '알리오 올리오',
   '토마토파스타',
+  '토마토스파게티',
+  '포모도로',
+  '페스토파스타',
+  '바질페스토',
+  '바질파스타',
+  '오일파스타',
+  '버섯파스타',
+  '야채파스타',
+  '채소파스타',
+  '푸타네스카',
+  '카치오에페페',
+  '콰트로포르마지',
+  '콰트로치즈',
+  '포르치니리조또',
+  '트러플리조또',
   '아라비아따',
   '아라비아타',
   '버섯리조또',
@@ -114,6 +129,15 @@ const SEA = [
   '전복죽',
   '해물순두부',
   '해물파스타',
+  '해산물파스타',
+  '해물스파게티',
+  '새우파스타',
+  '쉬림프파스타',
+  '연어파스타',
+  '명란파스타',
+  '해물리조또',
+  '해산물리조또',
+  '새우리조또',
   '봉골레',
   '우동',
   '튀김우동',
@@ -133,7 +157,7 @@ const norm = (s) =>
     .trim();
 
 // Fish or seafood inside an otherwise meat-free dish ("연어샐러드", "새우볶음밥").
-const FISH = /연어|참치|새우|오징어|문어|낙지|쭈꾸미|주꾸미|조개|바지락|홍합|꼬막|전복|굴(?!비)|꽃게|대게|해물|해산물|생선|멸치|장어|고등어|갈치|명태|동태|황태|코다리|대구|아구|아귀|날치|명란|어묵|맛살|회덮|초밥|스시/;
+const FISH = /쉬림프|연어|참치|새우|오징어|문어|낙지|쭈꾸미|주꾸미|조개|바지락|홍합|꼬막|전복|굴(?!비)|꽃게|대게|해물|해산물|생선|멸치|장어|고등어|갈치|명태|동태|황태|코다리|대구|아구|아귀|날치|명란|어묵|맛살|회덮|초밥|스시/;
 
 const VEG_KEYS = VEG.map(norm);
 const SEA_KEYS = SEA.map(norm);
@@ -146,6 +170,8 @@ export function dishKind(item) {
   if (!n || n.length > 30 || MEAT.test(n) || MEAT.test(raw) || /비프|치킨|beef|chicken|pork|bacon|ham\b/i.test(raw)) return null;
   if (VEG_KEYS.some((k) => n.includes(k))) return FISH.test(n) ? 'sea' : 'veg';
   if (SEA_KEYS.some((k) => n.includes(k))) return 'sea';
+  // Any pasta or risotto named after its seafood ("쉬림프로제파스타", "꽃게스파게티").
+  if (/파스타|스파게티|링귀네|리조또|리조토/.test(n) && FISH.test(n)) return 'sea';
   return null;
 }
 

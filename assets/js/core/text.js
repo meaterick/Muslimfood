@@ -51,7 +51,7 @@ export const SEA_WORDS = ['seafood', 'fish', 'sushi', 'sashimi', '해산물', '�
 
 // Dishes that usually come without meat (status D places), and the words people search them by.
 export const DISH_WORDS = {
-  pasta: ['파스타', '스파게티', '알리오올리오', 'pasta', 'spaghetti', 'aglio olio', 'makarna', 'pâtes'],
+  pasta: ['파스타', '스파게티', '알리오올리오', '이탈리안', '이태리', '리조또', '뇨끼', 'pasta', 'spaghetti', 'aglio olio', 'italian', 'risotto', 'gnocchi', 'makarna', 'pâtes', 'italienne'],
   pizza: ['피자', 'pizza', 'piza', 'بيتزا'],
   salad: ['샐러드', '포케', 'salad', 'poke', 'salade', 'salata', 'سلطة'],
   indian: ['커리', '카레', '인도음식', '인도요리', '네팔음식', 'curry', 'indian', 'kari', 'köri', 'كاري'],
